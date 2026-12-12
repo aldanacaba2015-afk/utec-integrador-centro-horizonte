@@ -24,3 +24,20 @@
 - **Dificultades:** Ninguna. El entorno levantó correctamente y la credencial fue validada por n8n.
 - **Uso de IA:** No se utilizó IA en esta fase de configuración de infraestructura.
 - **Próximos pasos:** Comenzar la implementación del `processor.py` (Actividad 2) y la creación del workflow en n8n (Actividad 3).
+
+### Sesión 3: Implementación del procesador Python (Actividad 2)
+- **Fecha:** [12.dic.2026]
+- **Participantes:** Aldana Caballero.
+- **Propósito:** Implementar el procesador Python que orquesta la lectura de consultas, el envío a n8n, la validación del contrato JSON y la persistencia del estado.
+- **Cambios realizados:** 
+  - Creación de `config.json` a partir de `config.example.json` con la URL local del webhook.
+  - Implementación de `processor.py` con las siguientes funciones: carga de configuración, gestión del estado (con protección contra corrupción), lectura del inbox, validación estricta del contrato JSON, envío a n8n con manejo de errores, y orquestación del procesamiento con lógica de reintento.
+- **Decisiones y motivos:** 
+  - **Separación de configuración (`config.json`):** Se externalizó la URL del webhook para seguir buenas prácticas de ingeniería (seguridad, flexibilidad y no subir datos locales a GitHub).
+  - **Validación estricta del contrato:** Se implementó la función `validar_respuesta()` que verifica todos los campos, tipos y reglas cruzadas de la especificación técnica antes de aceptar cualquier respuesta. Esto protege la integridad del archivo de estado.
+  - **Escritura atómica del estado:** Se usa un archivo temporal (`estado.tmp`) antes de renombrar al archivo final, evitando la corrupción por interrupciones.
+  - **Pausa entre consultas (`time.sleep(2)`):** Para no saturar los límites de la API gratuita de Gemini.
+  - **Lógica de reintentos:** Las consultas con estado `error` se reintentan en la siguiente ejecución, mientras que `resolved` y `needs_review` se omiten para evitar reprocesamientos.
+- **Dificultades:** Ninguna en esta fase. El código se implementó siguiendo estrictamente la especificación técnica.
+- **Uso de IA:** Se utilizó IA como asistente para estructurar el código y verificar que cada función cumpla con los requisitos del contrato. Toda la lógica fue revisada manualmente contra la especificación técnica.
+- **Próximos pasos:** Construir el workflow de n8n (Actividad 3) que recibirá las consultas de Python, leerá la base de conocimiento, consultará a Gemini y devolverá el JSON con el formato esperado.
