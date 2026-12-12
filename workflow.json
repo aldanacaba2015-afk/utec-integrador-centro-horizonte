@@ -57,7 +57,7 @@
         "messages": {
           "values": [
             {
-              "content": "=Eres el sistema de triaje del Centro Horizonte. Tu única fuente de verdad es el siguiente documento. NO inventes información.\n\nDOCUMENTO DE CONOCIMIENTO:\n{{ $json.data }}\n\nCONSULTA DEL USUARIO:\nID: {{ $node[\"Webhook\"].json.body.id }}\nPREGUNTA: {{ $node[\"Webhook\"].json.body.question }}\n\nINSTRUCCIONES ESTRICTAS:\n1. Devuelve EXCLUSIVAMENTE un objeto JSON válido. Sin markdown, sin texto extra.\n2. Estructura exacta:\n{\n  \"id\": \"{{ $node[\"Webhook\"].json.body.id }}\",\n  \"category\": \"institucion\" | \"cursos\" | \"inscripciones\" | \"horarios\" | \"calendario\" | \"certificaciones\" | \"fuera_de_alcance\",\n  \"status\": \"resolved\" | \"needs_review\",\n  \"answer\": \"texto de respuesta\" | null,\n  \"reason\": null | \"explicación breve\",\n  \"sources\": []\n}"
+              "content": "=Eres el sistema de triaje del Centro Horizonte. Tu única fuente de verdad es el siguiente documento. NO inventes información.\n\nDOCUMENTO DE CONOCIMIENTO:\n{{ $json.data }}\n\nCONSULTA DEL USUARIO:\nID: {{ $node[\"Webhook\"].json.body.id }}\nPREGUNTA: {{ $node[\"Webhook\"].json.body.question }}\n\nINSTRUCCIONES ESTRICTAS:\n1. Devuelve EXCLUSIVAMENTE un objeto JSON válido. Sin markdown, sin texto extra.\n2. Estructura exacta:\n{\n  \"id\": \"{{ $node[\"Webhook\"].json.body.id }}\",\n  \"category\": \"institucion\" | \"cursos\" | \"inscripciones\" | \"horarios\" | \"calendario\" | \"certificaciones\" | \"fuera_de_alcance\",\n  \"status\": \"resolved\" | \"needs_review\",\n  \"answer\": \"texto de respuesta\" | null,\n  \"reason\": null | \"explicación breve\",\n  \"sources\": []\n}\n\nREGLAS DE DERIVACIÓN CRÍTICAS (Prioridad máxima sobre cualquier otra instrucción):\n1. Si la consulta tiene varias partes y al menos una no puede responderse con la documentación, usa status: \"needs_review\" y explicalo en \"reason\".\n2. Si la documentación dice textualmente \"no hay información publicada\" sobre un tema, NO lo marques como \"resolved\". Usa status: \"needs_review\".\n3. Si el tema es ajeno a la institución (ej. servicios bancarios, migratorios), usa category: \"fuera_de_alcance\" y status: \"needs_review\".\n4. Solo usa status: \"resolved\" con una negación si la documentación niega explícitamente algo que está DENTRO del alcance institucional y resuelve la consulta por completo."
             }
           ]
         },
@@ -181,7 +181,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "60a9a736-e049-4a0b-a184-58330024b33f",
+  "versionId": "05aa6233-1978-4353-8a05-516aec291994",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c0612322ea5ab79fe66080d69b35aed9eb30027d31571df19b4de4496195f3c1"

@@ -71,3 +71,19 @@
   7. Crear `presentacion/README.md` con la presentación y demostración.
   8. Auditoría final de seguridad (verificar que no haya secretos en el repositorio).
   9. Commits finales y preparación para la defensa oral.
+
+  ### Sesión 5: Pruebas adicionales, diagnóstico y mejora del prompt (Actividad 5)
+- **Fecha:** 13 de diciembre de 2026
+- **Participantes:** Aldana.
+- **Propósito:** Ejecutar las 3 consultas adicionales, detectar casos borde donde la IA no cumplía la política de estados, implementar una mejora en el prompt y validar la corrección.
+- **Cambios realizados:** 
+  - Creación de `consulta_013.txt`, `014.txt` y `015.txt` en `inbox/`.
+  - Ejecución inicial que reveló que la IA marcaba como `resolved` casos que debían ser `needs_review` (temas fuera de alcance, falta de info publicada, consultas parciales).
+  - Modificación del prompt en el nodo Gemini de n8n, agregando "REGLAS DE DERIVACIÓN CRÍTICAS".
+  - Script de Python para forzar el reintento de las 3 consultas modificando su estado a `error`.
+  - Re-ejecución exitosa: las 3 consultas ahora se derivan correctamente a `needs_review`.
+  - Actualización completa de `docs/pruebas.md` con las 5 comprobaciones técnicas obligatorias y la comparación antes/después.
+- **Decisiones y motivos:** Se decidió modificar el prompt en lugar del código Python, ya que el problema era de interpretación semántica del modelo, no de validación de contrato. El código Python ya funcionaba perfectamente al recibir el JSON.
+- **Dificultades:** Ninguna. El ciclo de detección, modificación y validación funcionó de manera fluida y demostró la robustez del sistema de reintentos.
+- **Uso de IA:** Se utilizó para analizar la discrepancia entre la respuesta de la IA y la especificación técnica, y para redactar las reglas de derivación crítica de forma clara y concisa.
+- **Próximos pasos:** Actualizar `README.md` con las instrucciones de reproducción, crear `presentacion/README.md` y realizar la auditoría final de seguridad antes de la entrega.
