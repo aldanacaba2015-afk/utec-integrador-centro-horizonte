@@ -73,3 +73,8 @@ Se estableció la convención de que el workflow exportado debe llamarse estrict
 ### Funcionalidades y limitaciones
 - **Alcance definido:** El sistema responde solo sobre institución, cursos, inscripciones, horarios, calendario y certificaciones. Todo lo demás se clasifica como `fuera_de_alcance`.
 - **Comunicación de limitaciones:** Cuando el sistema no puede responder, lo comunica explícitamente en el campo `reason` del JSON con el estado `needs_review`, indicando que se requiere revisión manual, tal como lo exige la política del Centro Horizonte.
+
+### Ingeniería de Prompt para el Control de Estados
+Durante la fase de pruebas, se detectó que el modelo podía marcar erróneamente como `resolved` consultas con información parcial, fuera de alcance o con falta de datos publicados. Para mitigar este riesgo sin agregar complejidad lógica al código, se implementaron **"Reglas de Derivación Críticas"** directamente en el prompt del nodo Gemini. 
+
+Esta decisión de diseño garantiza que el modelo priorice el estado `needs_review` ante ambigüedades o temas ajenos a la institución, alineando el comportamiento de la IA con la especificación técnica y previniendo alucinaciones o respuestas definitivas incorrectas.

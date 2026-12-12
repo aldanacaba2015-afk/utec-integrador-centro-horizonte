@@ -73,8 +73,8 @@
   9. Commits finales y preparación para la defensa oral.
 
   ### Sesión 5: Pruebas adicionales, diagnóstico y mejora del prompt (Actividad 5)
-- **Fecha:** 13 de diciembre de 2026
-- **Participantes:** Aldana.
+- **Fecha:** 12.dic.2026
+- **Participantes:** Aldana Caballero.
 - **Propósito:** Ejecutar las 3 consultas adicionales, detectar casos borde donde la IA no cumplía la política de estados, implementar una mejora en el prompt y validar la corrección.
 - **Cambios realizados:** 
   - Creación de `consulta_013.txt`, `014.txt` y `015.txt` en `inbox/`.
