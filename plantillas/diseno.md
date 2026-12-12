@@ -37,3 +37,39 @@ Se implementó una pausa de 5 segundos (`time.sleep(5)`) entre cada consulta par
 ## Organización del trabajo
 
 Relacionen actividades, responsabilidades y revisión entre integrantes.
+
+## Decisiones Técnicas de Implementación
+
+### 1. Gestión de Límites de la API (Rate Limiting)
+Dado que la capa gratuita de Google AI tiene límites de solicitudes por minuto/día, se decidió generar y configurar **3 credenciales de API distintas** (provenientes de proyectos diferentes en Google Cloud). Esto garantiza que el procesamiento de las 12+ consultas no se interrumpa por bloqueos temporales, asegurando la reproducibilidad de las pruebas.
+
+### 2. Selección del Modelo de IA
+Aunque la guía de inicio sugería un modelo específico, debido a la disponibilidad regional y las restricciones de la capa gratuita, se implementó el modelo **`gemini-3.5-flash`** (o la variante "Flash" de texto disponible). Esta desviación fue **consultada y validada con el profesor de la cátedra**, asegurando que cumple con los requisitos académicos y técnicos de rendimiento y formato JSON.
+
+### 3. Robustez en la Respuesta del Webhook (Nodo Code)
+Se tomó la decisión técnica de no confiar ciegamente en que la IA devuelva un JSON perfecto. El nodo **Code** actúa como un "amortiguador" (buffer):
+- Intercepta errores de la API (gracias a la configuración "On Error: Continue" del nodo Gemini).
+- Limpia caracteres de formato markdown (` ```json `).
+- Utiliza `JSON.parse()` para convertir la respuesta en un **objeto nativo**, evitando el error nativo de n8n "Invalid JSON in Response Body".
+- Provee un fallback (plan B) con `status: "needs_review"` si la respuesta está vacía o corrupta, protegiendo al procesador Python de fallos técnicos.
+
+### 4. Estandarización de Nombres de Archivos
+Se estableció la convención de que el workflow exportado debe llamarse estrictamente `workflow.json`. Se evita el uso de nombres con espacios o caracteres especiales (como los que genera n8n por defecto al exportar) para prevenir errores de sintaxis en scripts de terminal y asegurar una integración limpia con Git.
+
+## Uso responsable de IA
+
+### Datos
+- **Documentación utilizada:** El sistema utiliza exclusivamente `knowledge/knowledge_base.md` como fuente de verdad. No se entrena ningún modelo; se usa RAG (Retrieval-Augmented Generation) básico inyectando el texto en el prompt.
+- **Limitaciones y sesgos:** La IA solo puede responder lo que está explícitamente en el documento. Si la documentación es ambigua o no menciona un tema (ej. "pagos en cuotas"), el sistema está diseñado para derivar a revisión humana (`needs_review`), evitando alucinaciones.
+
+### Herramientas y procesos
+- **Tecnologías:** Python 3, n8n 2.46.5, Google Gemini (gemini-3.5-flash).
+- **Verificación:** Cada respuesta generada por la IA pasa por la función `validar_respuesta()` en Python, que verifica estrictamente el contrato JSON (campos, tipos, reglas cruzadas y fuentes válidas) antes de aceptar el dato.
+
+### Seguridad y privacidad
+- **Protección de credenciales:** La API Key de Gemini se gestúa mediante el sistema de "Credentials" de n8n, encriptada y nunca expuesta en el código fuente ni en el archivo `workflow.json` exportado.
+- **Datos locales:** El archivo `config.json` y `data/*.json` están excluidos de Git mediante `.gitignore`, protegiendo la configuración local y los datos de ejecución.
+
+### Funcionalidades y limitaciones
+- **Alcance definido:** El sistema responde solo sobre institución, cursos, inscripciones, horarios, calendario y certificaciones. Todo lo demás se clasifica como `fuera_de_alcance`.
+- **Comunicación de limitaciones:** Cuando el sistema no puede responder, lo comunica explícitamente en el campo `reason` del JSON con el estado `needs_review`, indicando que se requiere revisión manual, tal como lo exige la política del Centro Horizonte.

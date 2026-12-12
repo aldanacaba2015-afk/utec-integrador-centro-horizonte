@@ -41,3 +41,33 @@
 - **Dificultades:** Ninguna en esta fase. El código se implementó siguiendo estrictamente la especificación técnica.
 - **Uso de IA:** Se utilizó IA como asistente para estructurar el código y verificar que cada función cumpla con los requisitos del contrato. Toda la lógica fue revisada manualmente contra la especificación técnica.
 - **Próximos pasos:** Construir el workflow de n8n (Actividad 3) que recibirá las consultas de Python, leerá la base de conocimiento, consultará a Gemini y devolverá el JSON con el formato esperado.
+
+### Sesión 4: Construcción, ajuste y ejecución del workflow de n8n (Actividad 3 y 4)
+- **Fecha:** [12.dic.2026]
+- **Participantes:** Aldana Caballero.
+- **Propósito:** Construir el flujo de n8n, resolver inconvenientes de límites de API y formato JSON, y ejecutar el procesamiento completo de las 12 consultas.
+- **Cambios realizados:** 
+  - Configuración de un flujo lineal de 6 nodos (Webhook, Read File, Extract File, Gemini, Code, Respond to Webhook).
+  - Implementación de una estrategia de 3 credenciales de API de Google (de proyectos distintos) para evitar bloqueos por límites de uso (rate limiting) durante las pruebas.
+  - Cambio del modelo de IA a `gemini-3.5-flash` (o variante Flash disponible), decisión consultada y validada previamente con el profesor de la cátedra debido a la disponibilidad regional de los modelos sugeridos en el starter.
+  - Publicación del flujo (interruptor en "Active") y exportación del archivo a la carpeta raíz del proyecto.
+  - Validación exitosa del endpoint mediante `curl`, obteniendo un JSON con `status: "resolved"` y fuentes correctas.
+  - Ejecución exitosa de `python3 processor.py`, procesando las 12 consultas del `inbox/` sin errores, generando el archivo `data/estado.json`.
+- **Decisiones y motivos:** 
+  - **Múltiples credenciales:** Se decidió rotar o tener a disposición 3 claves de API para garantizar la continuidad del desarrollo sin interrupciones por cuotas gratuitas.
+  - **Nodo Code como amortiguador:** Se implementó lógica `try/catch` y `JSON.parse()` para garantizar que n8n *siempre* devuelva un objeto JSON válido a Python, incluso si la IA falla o devuelve formato markdown.
+  - **On Error: Continue en Gemini:** Permite que el flujo no se rompa ante un fallo de red, delegando el manejo del error al nodo Code.
+- **Dificultades y soluciones:** 
+  1. *Error "Invalid JSON in Response Body":* Ocurrió porque el nodo Code devolvía un string en lugar de un objeto. Se solucionó aplicando `JSON.parse()` en el código JavaScript.
+  2. *Inconveniente en Git:* Al exportar, n8n nombró el archivo "Centro Horizonte - Triaje.json". Los espacios generaban riesgos en la terminal. Se solucionó renombrándolo manualmente a `workflow.json` antes de hacer el `git add`.
+- **Uso de IA:** Se utilizó para generar el esqueleto del código JavaScript del nodo Code y refinar el prompt, verificando manualmente que el contrato JSON se cumpla estrictamente.
+- **Próximos pasos:** 
+  1. Crear 3 consultas adicionales en `inbox/` (consulta_013, 014, 015) cubriendo situaciones diferentes (ambigua, fuera de alcance, sin información suficiente).
+  2. Documentar el resultado esperado de cada caso nuevo antes de ejecutar.
+  3. Ejecutar `python3 processor.py` para procesar solo las 3 consultas nuevas.
+  4. Realizar las 5 comprobaciones técnicas obligatorias (consulta vacía, persistencia, contrato JSON inválido, estado corrupto, fallo de conexión).
+  5. Implementar una modificación justificada en el código, workflow o prompt, y comparar resultados antes/después.
+  6. Actualizar `README.md` con la descripción completa del proyecto y comandos de ejecución.
+  7. Crear `presentacion/README.md` con la presentación y demostración.
+  8. Auditoría final de seguridad (verificar que no haya secretos en el repositorio).
+  9. Commits finales y preparación para la defensa oral.
