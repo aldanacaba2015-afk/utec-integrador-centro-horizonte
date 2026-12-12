@@ -1,0 +1,192 @@
+{
+  "name": "Centro Horizonte - Triaje",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d2361779-176a-43c6-8283-9a0117f92f46",
+      "name": "Webhook",
+      "webhookId": "9143bfc3-adb4-40fe-8574-34b0451cffd0"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a239a355-0c3a-40b5-bf8a-65cfabd43619",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b51ff532-999e-490b-9196-39c3347d5fe6",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Eres el sistema de triaje del Centro Horizonte. Tu única fuente de verdad es el siguiente documento. NO inventes información.\n\nDOCUMENTO DE CONOCIMIENTO:\n{{ $json.data }}\n\nCONSULTA DEL USUARIO:\nID: {{ $node[\"Webhook\"].json.body.id }}\nPREGUNTA: {{ $node[\"Webhook\"].json.body.question }}\n\nINSTRUCCIONES ESTRICTAS:\n1. Devuelve EXCLUSIVAMENTE un objeto JSON válido. Sin markdown, sin texto extra.\n2. Estructura exacta:\n{\n  \"id\": \"{{ $node[\"Webhook\"].json.body.id }}\",\n  \"category\": \"institucion\" | \"cursos\" | \"inscripciones\" | \"horarios\" | \"calendario\" | \"certificaciones\" | \"fuera_de_alcance\",\n  \"status\": \"resolved\" | \"needs_review\",\n  \"answer\": \"texto de respuesta\" | null,\n  \"reason\": null | \"explicación breve\",\n  \"sources\": []\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "42117dc7-4260-47ed-8b58-c413ccee8d95",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "CeJ3ObvK94SVSsla",
+          "name": "API 3 - Sistema Inteligente"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Función auxiliar para crear respuestas de error consistentes\nconst crearError = (id, razon) => {\n  return {\n    id: id || \"desconocido\",\n    category: \"fuera_de_alcance\",\n    status: \"needs_review\",\n    answer: null,\n    reason: razon,\n    sources: []\n  };\n};\n\n// 1. Si Gemini falló (tiene la propiedad 'error')\nif (item.error) {\n  const datos = $node[\"Webhook\"]?.json?.body || {};\n  return [{ json: { finalResponse: crearError(datos.id, \"La API de IA no está disponible o falló. Se requiere revisión manual.\") } }];\n}\n\n// 2. Extraemos el texto desde el campo 'data' (o fallbacks por seguridad)\nconst textoCrudo = item.data || item.content?.parts?.[0]?.text || item.geminiText || item.text || \"\";\nconst jsonLimpio = textoCrudo.replace(/^```json\\s*|\\s*```$/g, '').trim();\n\n// 3. Si quedó vacío\nif (!jsonLimpio || jsonLimpio === \"\") {\n  const datos = $node[\"Webhook\"]?.json?.body || {};\n  return [{ json: { finalResponse: crearError(datos.id, \"La respuesta de la IA estuvo vacía. Se requiere revisión manual.\") } }];\n}\n\n// 4. Intentamos parsear el texto limpio para que sea un OBJETO real, no un string\ntry {\n  const objetoJSON = JSON.parse(jsonLimpio);\n  return [{ json: { finalResponse: objetoJSON } }];\n} catch (e) {\n  // Si el parseo falla, devolvemos el fallback\n  const datos = $node[\"Webhook\"]?.json?.body || {};\n  return [{ json: { finalResponse: crearError(datos.id, \"La respuesta de la IA no es un JSON válido. Se requiere revisión manual.\") } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "3012cf51-c4ae-4cbf-b743-51b4f9f04012",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.finalResponse }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "7714ecae-59c1-4fae-8208-9345fd146d1b",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "60a9a736-e049-4a0b-a184-58330024b33f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c0612322ea5ab79fe66080d69b35aed9eb30027d31571df19b4de4496195f3c1"
+  },
+  "nodeGroups": [],
+  "id": "GHLBGLEoWRKb5wEc",
+  "tags": []
+}
