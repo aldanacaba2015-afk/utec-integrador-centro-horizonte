@@ -6,13 +6,17 @@
 - **Cambios realizados:** 
   - Inicialización de Git, configuración de usuario y primer commit del starter kit.
   - Vinculación exitosa con repositorio remoto en GitHub.
-  - Creación de `docs/diseno.md` y `docs/bitacora.md` con la arquitectura base y las reglas de negocio.
+  - Creación de `docs/diseno.md` y `docs/bitacora.md` con la arquitectura base.
 - **Decisiones y motivos:** Se decidió que Python sea el único responsable de la persistencia y reintentos, mientras que n8n se encarga exclusivamente de la orquestación de datos y la llamada a la API. Esto mantiene el sistema desacoplado, simple y robusto.
-- **Dificultades:** Se perdió el avance realizado durante la primera semana de trabajo debido a inconvenientes en la ejecución y gestión del entorno local. Esto obligó a reiniciar el proyecto desde cero. Como medida correctiva inmediata, se implementó un flujo de trabajo estricto con Git y GitHub para garantizar que todo avance quede versionado y respaldado momento a momento, evitando que esta situación se repita.
-- **Uso de IA:** Se utilizó IA para estructurar el borrador inicial de los documentos de diseño, verificando manualmente que todas las reglas y contratos coincidan al 100% con la especificación técnica proporcionada por los docentes.
+- **Dificultades:** Se perdió el avance realizado durante la primera semana de trabajo debido a inconvenientes en la ejecución y gestión del entorno local. Esto obligó a reiniciar el proyecto desde cero.
+Se quiso implementar un flujo que pudiera razonar con dos cerebros gemini, en caso de que uno de ellos tuviera inconvenientes con la API, en las modificaciones y pruebas se generó un bucle de correcciones y una pérdida del recorrido por las limitaciones técnicas no tenidas en cuenta y visualizadas en ese momento. En el proceso también se descuidó la actualización progresiva en github. 
+Como medida correctiva inmediata, se implementó un flujo de trabajo estricto con Git y GitHub para garantizar que todo avance quede versionado y respaldado momento a momento, evitando que esta situación se repita.
+- **Uso de IA:** Se utilizó IA (Qwen3.7-Plus) para estructurar el borrador inicial de los documentos de diseño, verificando manualmente que todas las reglas y contratos coincidan al 100% con la especificación técnica proporcionada por los docentes.
+El uso de IA estuvo vinculado a la par de la realización del proyecto, apoyando la identificación de inconvenientes y mejoras, así como también en la generación de código.
+Operó como una guía y además apoyó en la estructura del markdown.
 - **Próximos pasos:** Configurar el entorno Docker, verificar la conexión de n8n con la API de Gemini y comenzar la implementación del `processor.py`.
 
-### Sesión 2: Configuración y verificación del entorno (Actividad 1)
+### Sesión 2: Configuración y verificación del entorno
 - **Fecha:** [12.dic.2026]
 - **Participantes:** Aldana Caballero.
 - **Propósito:** Iniciar el entorno de Docker, configurar n8n y vincular la credencial de Google Gemini.
@@ -23,9 +27,9 @@
 - **Decisiones y motivos:** Se utilizó la imagen oficial `docker.n8n.io/n8nio/n8n:2.46.5` especificada en el starter para garantizar la reproducibilidad del entorno. La carpeta `knowledge/` se monta en modo solo lectura (`:ro`) por seguridad.
 - **Dificultades:** Ninguna. El entorno levantó correctamente y la credencial fue validada por n8n.
 - **Uso de IA:** No se utilizó IA en esta fase de configuración de infraestructura.
-- **Próximos pasos:** Comenzar la implementación del `processor.py` (Actividad 2) y la creación del workflow en n8n (Actividad 3).
+- **Próximos pasos:** Comenzar la implementación del `processor.py` y la creación del workflow en n8n.
 
-### Sesión 3: Implementación del procesador Python (Actividad 2)
+### Sesión 3: Implementación del procesador Python
 - **Fecha:** [12.dic.2026]
 - **Participantes:** Aldana Caballero.
 - **Propósito:** Implementar el procesador Python que orquesta la lectura de consultas, el envío a n8n, la validación del contrato JSON y la persistencia del estado.
@@ -36,11 +40,11 @@
   - **Separación de configuración (`config.json`):** Se externalizó la URL del webhook para seguir buenas prácticas de ingeniería (seguridad, flexibilidad y no subir datos locales a GitHub).
   - **Validación estricta del contrato:** Se implementó la función `validar_respuesta()` que verifica todos los campos, tipos y reglas cruzadas de la especificación técnica antes de aceptar cualquier respuesta. Esto protege la integridad del archivo de estado.
   - **Escritura atómica del estado:** Se usa un archivo temporal (`estado.tmp`) antes de renombrar al archivo final, evitando la corrupción por interrupciones.
-  - **Pausa entre consultas (`time.sleep(2)`):** Para no saturar los límites de la API gratuita de Gemini.
+  - **Pausa entre consultas (`time.sleep(5)`):** Para no saturar los límites de la API gratuita de Gemini.
   - **Lógica de reintentos:** Las consultas con estado `error` se reintentan en la siguiente ejecución, mientras que `resolved` y `needs_review` se omiten para evitar reprocesamientos.
 - **Dificultades:** Ninguna en esta fase. El código se implementó siguiendo estrictamente la especificación técnica.
 - **Uso de IA:** Se utilizó IA como asistente para estructurar el código y verificar que cada función cumpla con los requisitos del contrato. Toda la lógica fue revisada manualmente contra la especificación técnica.
-- **Próximos pasos:** Construir el workflow de n8n (Actividad 3) que recibirá las consultas de Python, leerá la base de conocimiento, consultará a Gemini y devolverá el JSON con el formato esperado.
+- **Próximos pasos:** Construir el workflow de n8n que recibirá las consultas de Python, leerá la base de conocimiento, consultará a Gemini y devolverá el JSON con el formato esperado.
 
 ### Sesión 4: Construcción, ajuste y ejecución del workflow de n8n
 - **Fecha:** [12.dic.2026]
@@ -49,7 +53,7 @@
 - **Cambios realizados:** 
   - Configuración de un flujo lineal de 6 nodos (Webhook, Read File, Extract File, Gemini, Code, Respond to Webhook).
   - Implementación de una estrategia de 3 credenciales de API de Google (de proyectos distintos) para evitar bloqueos por límites de uso (rate limiting) durante las pruebas.
-  - Cambio del modelo de IA a `gemini-3.5-flash` (o variante Flash disponible), decisión consultada y validada previamente con el profesor de la cátedra debido a la disponibilidad regional de los modelos sugeridos en el starter.
+  - Cambio del modelo de IA a `gemini-3.5-flash` (o variante Flash disponible), decisión consultada y validada previamente con el profesor debido a la disponibilidad de los modelos sugeridos en el starter.
   - Publicación del flujo (interruptor en "Active") y exportación del archivo a la carpeta raíz del proyecto.
   - Validación exitosa del endpoint mediante `curl`, obteniendo un JSON con `status: "resolved"` y fuentes correctas.
   - Ejecución exitosa de `python3 processor.py`, procesando las 12 consultas del `inbox/` sin errores, generando el archivo `data/estado.json`.
@@ -100,3 +104,19 @@
 - **Dificultades:** Ninguna. Las pruebas confirmaron que el diseño del `processor.py` es resiliente y cumple con los requisitos de tolerancia a fallos.
 - **Uso de IA:** Ninguno en esta fase de ejecución y observación empírica.
 - **Próximos pasos:** Finalizar la redacción del `README.md` con las instrucciones de reproducción y crear el archivo de presentación para la defensa.
+
+### Sesión 7: Auditoría final de seguridad y organización del repositorio
+- **Fecha:** 13.dic.2026
+- **Participantes:** Aldana Caballero.
+- **Propósito:** Verificar que el repositorio no contenga secretos ni datos sensibles antes de la entrega final, y organizar la estructura de archivos según lo requerido por la consigna.
+- **Cambios realizados:** 
+  - Ejecución de auditoría de seguridad con `git ls-files` y `grep` para detectar archivos sensibles.
+  - Verificación de que `config.json`, `estado.json` y archivos con credenciales no están trackeados por Git.
+  - Confirmación de que `workflow.json` no contiene la clave API real de Gemini (solo referencias al ID interno de n8n).
+  - Reorganización de archivos: `bitacora.md` movido a `docs/bitacora.md` para cumplir con la estructura esperada.
+- **Decisiones y motivos:** 
+  - Se documenta la auditoría como evidencia de buenas prácticas de seguridad en el manejo de credenciales y datos sensibles.
+  - Se mantiene la estructura de carpetas `docs/`, `inbox/`, `knowledge/` y `presentacion/` para cumplir con los archivos de entrega requeridos.
+- **Dificultades:** Se detectó que `bitacora.md` estaba en la raíz en lugar de `docs/`, lo cual se corrigió con `git mv`.
+- **Uso de IA:** Ninguno en esta fase de auditoría técnica.
+- **Próximos pasos:** Commit final de entrega y preparación para la defensa oral.

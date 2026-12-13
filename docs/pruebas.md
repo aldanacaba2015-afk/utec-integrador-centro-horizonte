@@ -3,7 +3,7 @@
 ## Entorno y procedimiento
 - **Versión de n8n:** 2.46.5 (Self Hosted via Docker Compose)
 - **Modelo de IA:** gemini-3.5-flash
-- **Fecha de ejecución:** 13 de diciembre de 2026
+- **Fecha de ejecución:** 12.dic.2026
 - **Comando de ejecución:** `python3 processor.py`
 - **Conjunto de datos:** 15 consultas en el directorio `inbox/` (12 públicas + 3 adicionales de borde).
 
