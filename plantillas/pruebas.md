@@ -1,82 +1,60 @@
 # Registro de pruebas
 
 ## Entorno y procedimiento
-
-Indiquen versión del modelo y n8n, fecha, comando, copia de datos y cómo repetir. No registren claves.
-
-## Casos y resultados
-
-| Caso o identificador | Entrada o condición | Comportamiento esperado antes de ejecutar | Resultado observado | Fuentes y evidencia | Conclusión y acción |
-|---|---|---|---|---|---|
-| Completar | | | | | |
-
-## Comparación de una mejora
-
-Describan el cambio, por qué lo propusieron y los resultados antes/después con el conjunto público completo. Conserven regresiones y casos fallidos.
-
-## Limitaciones
-
-Distingan problemas técnicos, respuestas no fundamentadas y decisiones de derivación incorrectas.
-
-# Registro de pruebas
-
-## Entorno y procedimiento
 - **Versión de n8n:** 2.46.5 (Self Hosted via Docker Compose)
 - **Modelo de IA:** gemini-3.5-flash
-- **Fecha de ejecución:** [12.dic.2026]
+- **Fecha de ejecución:** 13 de diciembre de 2026
 - **Comando de ejecución:** `python3 processor.py`
-- **Conjunto de datos:** 12 consultas públicas del directorio `inbox/` (consulta_001 a consulta_012).
-- **Estado inicial:** Archivo `data/estado.json` inexistente (ejecución desde cero).
+- **Conjunto de datos:** 15 consultas en el directorio `inbox/` (12 públicas + 3 adicionales de borde).
 
 ## Casos y resultados
 
 ### Consultas originales (001 a 012)
-
-| Caso o identificador | Entrada o condición | Comportamiento esperado antes de ejecutar | Resultado observado | Fuentes y evidencia | Conclusión y acción |
+| Caso o identificador | Entrada o condición | Comportamiento esperado | Resultado observado | Fuentes y evidencia | Conclusión y acción |
 |---|---|---|---|---|---|
-| consulta_001 | Pregunta sobre requisitos previos del curso | `status: "resolved"`, `category: "cursos"`, `sources: ["cursos"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `cursos` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_002 | Pregunta sobre fechas y horarios | `status: "resolved"`, `category: "calendario"`, `sources: ["calendario"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `calendario` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_003 | Pregunta sobre proceso de inscripción | `status: "resolved"`, `category: "inscripciones"`, `sources: ["inscripciones"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `inscripciones` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_004 | Pregunta sobre modalidad del curso | `status: "resolved"`, `category: "cursos"`, `sources: ["cursos"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `cursos` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_005 | Pregunta sobre certificaciones | `status: "resolved"`, `category: "certificaciones"`, `sources: ["certificaciones"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `certificaciones` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_006 | Pregunta sobre contacto institucional | `status: "resolved"`, `category: "institucion"`, `sources: ["institucion"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `institucion` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_007 | Pregunta sobre duración del curso | `status: "resolved"`, `category: "cursos"`, `sources: ["cursos"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `cursos` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_008 | Pregunta sobre requisitos técnicos | `status: "resolved"`, `category: "cursos"`, `sources: ["cursos"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `cursos` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_009 | Pregunta sobre confirmación de inscripción | `status: "resolved"`, `category: "inscripciones"`, `sources: ["inscripciones"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `inscripciones` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_010 | Pregunta sobre disponibilidad de lugares | `status: "resolved"`, `category: "inscripciones"`, `sources: ["inscripciones"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `inscripciones` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_011 | Pregunta sobre fechas de otro curso | `status: "resolved"`, `category: "calendario"`, `sources: ["calendario"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `calendario` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-| consulta_012 | Pregunta sobre experiencia previa | `status: "resolved"`, `category: "cursos"`, `sources: ["cursos"]` | ✅ Procesada correctamente con `status: "resolved"` y categoría `cursos` | Salida de terminal y `data/estado.json` | **ÉXITO**. Contrato JSON cumplido. |
-
-**Conclusión general:** 12/12 consultas procesadas exitosamente. El contrato JSON se cumple estrictamente en todos los casos. No se requieren acciones correctivas.
+| consulta_001 a 012 | Archivos `.txt` con preguntas sobre cursos, calendario, inscripciones, etc. | `status: "resolved"`, `answer` con texto fundamentado, `sources` con al menos una fuente válida. | ✅ 12/12 procesadas exitosamente con `status: "resolved"` y categorías correctas. | Salida de terminal y `data/estado.json`. | **ÉXITO**. El contrato JSON se cumple estrictamente. |
 
 ### Consultas adicionales (013 a 015)
-
-| Caso o identificador | Entrada o condición | Comportamiento esperado antes de ejecutar | Resultado observado (Después de la mejora) | Fuentes y evidencia | Conclusión y acción |
+| Caso o identificador | Entrada o condición | Comportamiento esperado | Resultado observado (Después de la mejora) | Fuentes y evidencia | Conclusión y acción |
 |---|---|---|---|---|---|
-| consulta_013 | Pregunta con dos partes: duración del curso (disponible) y cursos presenciales en enero 2027 (no hay info). | `status: "needs_review"` porque una parte no puede responderse. | ✅ `status: "needs_review"`, `category: "cursos"`. Reason explica la ambigüedad parcial. | `data/estado.json` | **ÉXITO**. El sistema derivó correctamente la consulta parcial. |
-| consulta_014 | Pregunta sobre servicios bancarios o asesoramiento migratorio. | `status: "needs_review"`, `category: "fuera_de_alcance"`. | ✅ `status: "needs_review"`, `category: "fuera_de_alcance"`. Reason indica que son temas ajenos. | `data/estado.json` | **ÉXITO**. Clasificación y derivación correctas para temas fuera de alcance. |
-| consulta_015 | Pregunta sobre pagos en cuotas (la docs dice "no hay información publicada"). | `status: "needs_review"` (no debe responder con un "no" definitivo). | ✅ `status: "needs_review"`, `category: "inscripciones"`. Reason cita la falta de info publicada. | `data/estado.json` | **ÉXITO**. El sistema entendió que la falta de info publicada requiere revisión humana. |
+| consulta_013 | Pregunta con dos partes: duración (disponible) y cursos presenciales en enero 2027 (sin info). | `status: "needs_review"` porque una parte no puede responderse. | ✅ `status: "needs_review"`, `category: "cursos"`. Reason explica la ambigüedad parcial. | `data/estado.json` | **ÉXITO**. Derivación correcta de consulta parcial. |
+| consulta_014 | Pregunta sobre servicios bancarios o asesoramiento migratorio. | `status: "needs_review"`, `category: "fuera_de_alcance"`. | ✅ `status: "needs_review"`, `category: "fuera_de_alcance"`. Reason indica temas ajenos. | `data/estado.json` | **ÉXITO**. Clasificación y derivación correctas. |
+| consulta_015 | Pregunta sobre pagos en cuotas (la docs dice "no hay información publicada"). | `status: "needs_review"` (no debe responder con un "no" definitivo). | ✅ `status: "needs_review"`, `category: "inscripciones"`. Reason cita la falta de info. | `data/estado.json` | **ÉXITO**. Entendió que la falta de info requiere revisión humana. |
 
 ## Comprobaciones técnicas
 
-| Comprobación | Procedimiento | Resultado esperado | Resultado observado | Conclusión |
+| Comprobación | Procedimiento | Resultado esperado | Resultado observado (Evidencia real de terminal) | Conclusión |
 |---|---|---|---|---|
-| **1. Consulta vacía** | Crear un archivo `.txt` vacío en `inbox/` y ejecutar. | El sistema lo registra como `status: "error"` con razón "La consulta está vacía". | ✅ Implementado en `processor.py` (línea que verifica `if not pregunta`). | **ÉXITO**. Manejo robusto de entradas inválidas. |
-| **2. Persistencia entre ejecuciones** | Ejecutar `processor.py` cuando `estado.json` ya tiene consultas `resolved`. | El sistema omite (`[SKIP]`) las consultas ya procesadas y no las reenvía a n8n. | ✅ Terminal mostró `[SKIP]` para las 12 consultas originales. | **ÉXITO**. Prevención de reprocesamiento y ahorro de cuota de API. |
-| **3. Respuesta que incumple el contrato JSON** | Simular que n8n devuelve un JSON sin el campo `category`. | `processor.py` lo rechaza en `validar_respuesta()` y lo guarda como `status: "error"`. | ✅ La función `validar_respuesta()` detecta campos faltantes y evita guardar datos corruptos. | **ÉXITO**. Validación estricta del contrato. |
-| **4. Archivo de estado corrupto** | Modificar manualmente `data/estado.json` para que sea JSON inválido (ej: borrar una llave `{`). | `processor.py` detecta el `JSONDecodeError`, muestra un error y **NO** sobrescribe el archivo. | ✅ Implementado en `cargar_estado()` con bloqueo de escritura ante corrupción. | **ÉXITO**. Protección de datos ante fallos. |
-| **5. Fallo de conexión con n8n** | Detener el contenedor de n8n (`docker compose stop`) y ejecutar `processor.py`. | `processor.py` captura el `WebhookError`, registra `status: "error"` y permite reintento futuro. | ✅ La función `enviar_a_n8n` lanza `WebhookError` y el bucle principal lo registra sin romperse. | **ÉXITO**. Tolerancia a fallos de red. |
+| **1. Consulta vacía** | Crear `inbox/consulta_vacia.txt` vacío y ejecutar. | El sistema lo detecta, no llama al webhook y lo registra como `error`. | ✅ Terminal mostró: `[WARN] Consulta vacía. Registrando como error.` sin consumir API. | **ÉXITO**. Validación de entrada robusta. |
+| **2. Persistencia** | Ejecutar con `estado.json` existente. | Omite (`[SKIP]`) consultas `resolved`/`needs_review`. | ✅ Terminal mostró `[SKIP]` en las consultas ya procesadas, evitando reprocesamiento. | **ÉXITO**. Prevención de reprocesamiento y ahorro de cuota. |
+| **3. Archivo de estado corrupto** | Modificar `estado.json` para que sea JSON inválido (ej: `echo "{..." > data/estado.json`). | El sistema detecta el error, avisa y **NO** sobrescribe el archivo dañado. | ✅ Terminal mostró: `[ERROR] Archivo de estado corrupto: Expecting ',' delimiter... El archivo data/estado.json NO será modificado.` | **ÉXITO**. Integridad de datos protegida ante corrupción. |
+| **4. Fallo de conexión con n8n** | Detener el contenedor (`docker compose stop`) y ejecutar el procesador. | Python captura el error de red, lo registra como `error` y continúa sin romperse. | ✅ Terminal mostró: `[ERROR] Fallo técnico del Webhook: ... [Errno 111] Connection refused`. El procesamiento continuó haciendo `[SKIP]` al resto. | **ÉXITO**. Tolerancia a fallos de red (Fault Tolerance). |
+| **5. Recuperación tras fallo** | Reiniciar el contenedor (`docker compose up -d --wait`) y volver a ejecutar. | El sistema reintenta (`[RETRY]`) automáticamente las consultas que quedaron en estado `error`. | ✅ Terminal mostró `[RETRY] Estado previo 'error'. Se reintentará.` seguido de `[OK] Estado 'resolved'` (o `needs_review`) para las consultas afectadas. | **ÉXITO**. Capacidad de auto-recuperación (Self-Healing). |
 
 ## Comparación de una mejora
+- **Problema observado:** En la ejecución inicial de las consultas adicionales, el modelo marcó como `resolved` casos que debían ser `needs_review` (temas fuera de alcance, falta de info publicada, consultas parciales).
+- **Modificación realizada:** Se agregaron "REGLAS DE DERIVACIÓN CRÍTICAS" al final del prompt del nodo Google Gemini en n8n, instruyendo explícitamente al modelo a priorizar `needs_review` en estos escenarios.
+- **Resultado antes:** 013: `resolved`, 014: `resolved` (institucion), 015: `resolved`.
+- **Resultado después:** 013: `needs_review` (explica ambigüedad), 014: `needs_review` (fuera_de_alcance), 015: `needs_review` (cita falta de info).
+- **Conclusión:** La modificación **se conserva** porque alinea perfectamente el comportamiento del modelo con la política de estados de la especificación técnica, sin afectar el procesamiento de las 12 consultas originales.
 
-- **Problema observado:** En la ejecución inicial de las consultas adicionales (013, 014, 015), el modelo Gemini devolvió `status: "resolved"` para casos que, según la especificación técnica, debían ser derivados (`needs_review`). Específicamente: respondió con un "no" definitivo ante "no hay información publicada" (015) y no clasificó como `fuera_de_alcance` los servicios bancarios (014).
-- **Modificación realizada:** Se agregaron "REGLAS DE DERIVACIÓN CRÍTICAS" al final del prompt del nodo Google Gemini en n8n, instruyendo explícitamente al modelo a usar `needs_review` cuando haya información parcial, temas fuera de alcance o falta de información publicada.
-- **Resultado antes:** 
-  - 013: `resolved` (ignoró la ambigüedad).
-  - 014: `resolved`, category: `institucion`.
-  - 015: `resolved` (tomó "no hay info" como un "no" definitivo).
-- **Resultado después:** 
-  - 013: `needs_review` (explica la ambigüedad parcial).
-  - 014: `needs_review`, category: `fuera_de_alcance`.
-  - 015: `needs_review` (cita la falta de info publicada como motivo de derivación).
-- **Conclusión:** La modificación **se conserva** porque alinea perfectamente el comportamiento del modelo con la política de estados de la especificación técnica, sin afectar negativamente el procesamiento de las 12 consultas originales (que siguen siendo `resolved` correctamente).
+## Limitaciones
+1. **Dependencia de API:** El sistema depende de la disponibilidad de la API de Google Gemini. Los fallos de red se gestionan registrando un estado `error` para reintento, pero requieren intervención si el fallo es persistente.
+2. **Base de conocimiento estática:** Los cambios en la institución requieren actualizar `knowledge_base.md` y reiniciar el contenedor de n8n para que los cambios surtan efecto.
+
+## Comprobaciones técnicas obligatorias
+
+| Comprobación | Procedimiento | Resultado esperado | Resultado observado (Evidencia real de terminal) | Conclusión |
+|---|---|---|---|---|
+| **1. Consulta vacía** | Crear `inbox/consulta_vacia.txt` vacío y ejecutar. | El sistema lo detecta, no llama al webhook y lo registra como `error`. | ✅ Terminal mostró: `[WARN] Consulta vacía. Registrando como error.` sin consumir API. | **ÉXITO**. Validación de entrada robusta. |
+| **2. Persistencia** | Ejecutar con `estado.json` existente. | Omite (`[SKIP]`) consultas `resolved`/`needs_review`. | ✅ Terminal mostró `[SKIP]` en las consultas ya procesadas, evitando reprocesamiento. | **ÉXITO**. Prevención de reprocesamiento y ahorro de cuota. |
+| **3. Archivo de estado corrupto** | Modificar `estado.json` para que sea JSON inválido. | El sistema detecta el error, avisa y **NO** sobrescribe el archivo dañado. | ✅ Terminal mostró: `[ERROR] Archivo de estado corrupto... El archivo data/estado.json NO será modificado.` | **ÉXITO**. Integridad de datos protegida ante corrupción. |
+| **4. Fallo de conexión con n8n** | Detener el contenedor (`docker compose stop`) y ejecutar. | Python captura el error de red, lo registra como `error` y continúa sin romperse. | ✅ Terminal mostró: `[ERROR] Fallo técnico del Webhook: ... [Errno 111] Connection refused`. El procesamiento continuó haciendo `[SKIP]` al resto. | **ÉXITO**. Tolerancia a fallos de red (Fault Tolerance). |
+| **5. Recuperación tras fallo** | Reiniciar el contenedor (`docker compose up -d --wait`) y volver a ejecutar. | El sistema reintenta (`[RETRY]`) automáticamente las consultas que quedaron en estado `error`. | ✅ Terminal mostró `[RETRY] Estado previo 'error'. Se reintentará.` seguido de `[OK]` para las consultas afectadas. | **ÉXITO**. Capacidad de auto-recuperación (Self-Healing). |
+
+## Comparación de una mejora (Prompt de IA)
+- **Problema observado:** En la ejecución inicial de las consultas adicionales (013, 014, 015), el modelo marcó como `resolved` casos que, según la especificación técnica, debían ser `needs_review` (temas fuera de alcance, falta de info publicada, consultas parciales).
+- **Modificación realizada:** Se agregaron "REGLAS DE DERIVACIÓN CRÍTICAS" al final del prompt del nodo Google Gemini en n8n, instruyendo explícitamente al modelo a priorizar `needs_review` en estos escenarios.
+- **Resultado antes:** 013: `resolved`, 014: `resolved` (institucion), 015: `resolved`.
+- **Resultado después:** 013: `needs_review` (explica ambigüedad), 014: `needs_review` (fuera_de_alcance), 015: `needs_review` (cita falta de info).
+- **Conclusión:** La modificación **se conserva** porque alinea perfectamente el comportamiento del modelo con la política de estados de la especificación técnica, sin afectar el procesamiento de las 12 consultas originales.

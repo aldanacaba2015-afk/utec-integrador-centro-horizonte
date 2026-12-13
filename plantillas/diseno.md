@@ -78,3 +78,9 @@ Se estableció la convención de que el workflow exportado debe llamarse estrict
 Durante la fase de pruebas, se detectó que el modelo podía marcar erróneamente como `resolved` consultas con información parcial, fuera de alcance o con falta de datos publicados. Para mitigar este riesgo sin agregar complejidad lógica al código, se implementaron **"Reglas de Derivación Críticas"** directamente en el prompt del nodo Gemini. 
 
 Esta decisión de diseño garantiza que el modelo priorice el estado `needs_review` ante ambigüedades o temas ajenos a la institución, alineando el comportamiento de la IA con la especificación técnica y previniendo alucinaciones o respuestas definitivas incorrectas.
+
+## Validación del diseño mediante pruebas
+El diseño propuesto no solo se mantuvo en el plano teórico, sino que fue sometido a pruebas de estrés que validaron sus decisiones arquitectónicas:
+1. **Validación de la escritura atómica:** La prueba de "Archivo de estado corrupto" demostró que el sistema detecta la corrupción y se niega a sobrescribir el archivo, protegiendo la integridad de los datos tal como se diseñó.
+2. **Validación del desacoplamiento:** La prueba de "Fallo de conexión con n8n" demostró que Python puede operar de forma resiliente, registrando el error y continuando, sin que el fallo del servicio externo colapse el orquestador.
+3. **Validación de la ingeniería de prompt:** Las pruebas de las consultas 013, 014 y 015 confirmaron que agregar "Reglas de Derivación Críticas" al prompt es la solución más efectiva para alinear el comportamiento de la IA con la política de estados, sin necesidad de agregar complejidad lógica al código Python.

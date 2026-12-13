@@ -42,7 +42,7 @@
 - **Uso de IA:** Se utilizó IA como asistente para estructurar el código y verificar que cada función cumpla con los requisitos del contrato. Toda la lógica fue revisada manualmente contra la especificación técnica.
 - **Próximos pasos:** Construir el workflow de n8n (Actividad 3) que recibirá las consultas de Python, leerá la base de conocimiento, consultará a Gemini y devolverá el JSON con el formato esperado.
 
-### Sesión 4: Construcción, ajuste y ejecución del workflow de n8n (Actividad 3 y 4)
+### Sesión 4: Construcción, ajuste y ejecución del workflow de n8n
 - **Fecha:** [12.dic.2026]
 - **Participantes:** Aldana Caballero.
 - **Propósito:** Construir el flujo de n8n, resolver inconvenientes de límites de API y formato JSON, y ejecutar el procesamiento completo de las 12 consultas.
@@ -72,7 +72,7 @@
   8. Auditoría final de seguridad (verificar que no haya secretos en el repositorio).
   9. Commits finales y preparación para la defensa oral.
 
-  ### Sesión 5: Pruebas adicionales, diagnóstico y mejora del prompt (Actividad 5)
+  ### Sesión 5: Pruebas adicionales, diagnóstico y mejora del prompt
 - **Fecha:** 12.dic.2026
 - **Participantes:** Aldana Caballero.
 - **Propósito:** Ejecutar las 3 consultas adicionales, detectar casos borde donde la IA no cumplía la política de estados, implementar una mejora en el prompt y validar la corrección.
@@ -87,3 +87,16 @@
 - **Dificultades:** Ninguna. El ciclo de detección, modificación y validación funcionó de manera fluida y demostró la robustez del sistema de reintentos.
 - **Uso de IA:** Se utilizó para analizar la discrepancia entre la respuesta de la IA y la especificación técnica, y para redactar las reglas de derivación crítica de forma clara y concisa.
 - **Próximos pasos:** Actualizar `README.md` con las instrucciones de reproducción, crear `presentacion/README.md` y realizar la auditoría final de seguridad antes de la entrega.
+
+### Sesión 6: Pruebas técnicas guiadas y validación de robustez 
+- **Fecha:** 13.dic.2026
+- **Participantes:** Aldana Caballero.
+- **Propósito:** Ejecutar y documentar las comprobaciones técnicas obligatorias para validar la robustez del sistema ante escenarios de fallo, tal como exige la rúbrica.
+- **Cambios realizados:** 
+  - Ejecución de prueba de consulta vacía: validación exitosa sin consumo de API.
+  - Ejecución de prueba de archivo de estado corrupto: el sistema se detuvo de forma segura (`sys.exit`) sin sobrescribir el archivo dañado, protegiendo la integridad de los datos.
+  - Prueba controlada de fallo de conexión: se detuvo el contenedor de n8n (`docker compose stop`) para simular una caída del servicio.
+- **Decisiones y motivos:** Se decidió documentar el fallo de conexión controlado como evidencia empírica de que el sistema de reintentos (`[RETRY]`) y la escritura atómica funcionan en condiciones reales, no solo teóricas.
+- **Dificultades:** Ninguna. Las pruebas confirmaron que el diseño del `processor.py` es resiliente y cumple con los requisitos de tolerancia a fallos.
+- **Uso de IA:** Ninguno en esta fase de ejecución y observación empírica.
+- **Próximos pasos:** Finalizar la redacción del `README.md` con las instrucciones de reproducción y crear el archivo de presentación para la defensa.
