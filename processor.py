@@ -2,15 +2,16 @@
 processor.py - Procesador de consultas del Centro Horizonte.
 Lee consultas desde inbox/, las envía a n8n para su análisis con Gemini,
 valida la respuesta contra el contrato JSON y persiste el estado.
+🌟 MEJORA COMERCIAL: Incluye Caché Inteligente para reducir costos de API en preguntas frecuentes.
 """
 
 import json
 import os
 import sys
 import time
+import re  # 🌟 MEJORA COMERCIAL: Para normalizar texto
 from pathlib import Path
 
-# Importamos la función provista por el starter para comunicarnos con n8n.
 from http_client import call_n8n, WebhookError
 
 # ============================================================
@@ -19,6 +20,7 @@ from http_client import call_n8n, WebhookError
 RUTA_CONFIG = Path("config.json")
 RUTA_INBOX = Path("inbox")
 RUTA_ESTADO = Path("data/estado.json")
+RUTA_CACHE = Path("data/cache.json")  # 🌟 MEJORA COMERCIAL: Archivo de caché
 
 CATEGORIAS_VALIDAS = {
     "institucion", "cursos", "inscripciones",
@@ -80,7 +82,34 @@ def guardar_estado(estado: dict) -> None:
     with ruta_temporal.open("w", encoding="utf-8") as f:
         json.dump(estado, f, ensure_ascii=False, indent=2)
     ruta_temporal.replace(RUTA_ESTADO)
-    print(f"[OK] Estado guardado en {RUTA_ESTADO}")
+
+# ============================================================
+# 🌟 MEJORA COMERCIAL: FUNCIONES DE CACHÉ INTELIGENTE
+# ============================================================
+def normalizar_texto(texto: str) -> str:
+    """Elimina puntuación, pasa a minúsculas y quita espacios extra para mejorar el match de caché."""
+    texto = texto.lower().strip()
+    texto = re.sub(r'[^\w\s]', '', texto)  # Quita signos de puntuación
+    texto = re.sub(r'\s+', ' ', texto)     # Normaliza espacios múltiples
+    return texto
+
+def cargar_cache() -> dict:
+    """Carga el caché de respuestas. Si está corrupto, retorna vacío (es solo caché, no es crítico)."""
+    if not RUTA_CACHE.exists():
+        return {}
+    try:
+        with RUTA_CACHE.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        return {}
+
+def guardar_cache(cache: dict) -> None:
+    """Guarda el caché de forma atómica para evitar corrupción."""
+    RUTA_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    ruta_temporal = RUTA_CACHE.with_suffix(".tmp")
+    with ruta_temporal.open("w", encoding="utf-8") as f:
+        json.dump(cache, f, ensure_ascii=False, indent=2)
+    ruta_temporal.replace(RUTA_CACHE)
 
 # ============================================================
 # FUNCIONES DE LECTURA DE CONSULTAS
@@ -173,6 +202,10 @@ def procesar_todo() -> None:
     estado = cargar_estado()
     print(f"[INFO] Estado cargado: {len(estado)} consulta(s) registrada(s).")
     
+    # 🌟 MEJORA COMERCIAL: Cargar caché al inicio
+    cache = cargar_cache()
+    print(f"[INFO] Caché cargada: {len(cache)} pregunta(s) en memoria (Costo API evitado).")
+    
     consultas = leer_consultas()
     if not consultas:
         print("[INFO] Inbox vacío. No hay consultas para procesar. Finalizando.")
@@ -198,6 +231,16 @@ def procesar_todo() -> None:
             elif status_previo == "error":
                 print(f"[RETRY] Estado previo 'error'. Se reintentará.")
         
+        # 🌟 MEJORA COMERCIAL: Verificar Caché antes de llamar a la API
+        pregunta_norm = normalizar_texto(pregunta)
+        if pregunta_norm in cache:
+            print(f"[CACHE HIT] ⚡ Respuesta encontrada en caché (Costo API: $0)")
+            respuesta_cacheada = cache[pregunta_norm].copy()
+            respuesta_cacheada["id"] = consulta_id  # Actualizamos el ID al actual
+            estado[consulta_id] = respuesta_cacheada
+            modifico_estado = True
+            continue
+        
         try:
             respuesta = enviar_a_n8n(consulta_id, pregunta, webhook_url)
         except WebhookError as e:
@@ -213,6 +256,10 @@ def procesar_todo() -> None:
             estado[consulta_id] = {"status": "error", "reason": f"Respuesta no cumple el contrato: {mensaje_error}", "id": consulta_id}
             modifico_estado = True
             continue
+        
+        # 🌟 MEJORA COMERCIAL: Guardar en caché para futuras consultas idénticas
+        cache[pregunta_norm] = respuesta.copy()
+        guardar_cache(cache)
         
         estado[consulta_id] = respuesta
         modifico_estado = True
