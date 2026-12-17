@@ -120,3 +120,18 @@ Operó como una guía y además apoyó en la estructura del markdown.
 - **Dificultades:** Se detectó que `bitacora.md` estaba en la raíz en lugar de `docs/`, lo cual se corrigió con `git mv`.
 - **Uso de IA:** Ninguno en esta fase de auditoría técnica.
 - **Próximos pasos:** Commit final de entrega y preparación para la defensa oral.
+
+### Sesión 8: Desarrollo de scripts auxiliares para pruebas y demostración
+- **Fecha:** 17.dic.2026
+- **Participantes:** Aldana Caballero.
+- **Propósito:** Mejorar la experiencia de desarrollo, prueba y demostración del sistema, eliminando la necesidad de escribir comandos `curl` extensos manualmente y robusteciendo el manejo de timeouts de la API.
+- **Cambios realizados:**
+  - Creación de la carpeta `scripts/` con tres herramientas: `preguntar.sh` (consulta rápida), `consulta_interactiva.py` (modo conversacional) y `procesar_rapido.py` (procesamiento en lote).
+  - Generación automática de `scripts/consultas_rapidas.json` con las 15 consultas reales del `inbox/`.
+  - Aumento del timeout de las peticiones HTTP de 60 a 120 segundos en los scripts de Python para acomodar la latencia de la capa gratuita de la API de Gemini en entorno WSL/Docker.
+  - Implementación de manejo de errores limpio (`try/except` específicos) para evitar tracebacks gigantes y permitir que el procesamiento en lote continúe ante fallos aislados.
+  - Actualización del `README.md` con la documentación de uso de estos nuevos scripts.
+- **Decisiones y motivos:** Se decidió crear estas herramientas para tener un control más fino durante la defensa oral, permitiendo demostrar tanto consultas puntuales como la robustez del procesamiento en lote. El aumento del timeout y el manejo limpio de errores son cruciales para que una falla momentánea de la API no arruine una demostración en vivo.
+- **Dificultades:** La API gratuita de Gemini a veces excede los 60 segundos de respuesta en el entorno WSL, lo que generaba `Read timed out`. Se solucionó aumentando el timeout y capturando la excepción de forma específica para mostrar un mensaje amigable en lugar de un error crítico.
+- **Uso de IA:** Se utilizó IA para generar el esqueleto de los scripts en Bash y Python, y para refinar la lógica de manejo de excepciones, asegurando que los mensajes de error fueran claros y útiles.
+- **Próximos pasos:** Ejecución final de pruebas con los nuevos scripts, commit de los cambios y preparación final de la presentación para la defensa.

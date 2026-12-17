@@ -24,6 +24,14 @@ Basado en la especificación técnica, se aplicará la siguiente lógica:
 ### Escritura atómica del estado
 Para evitar la corrupción del archivo `data/estado.json` en caso de interrupciones (corte de luz, cierre forzoso del programa), el procesador escribe primero en un archivo temporal (`estado.tmp`) y luego lo renombra al archivo final. Esto garantiza que el estado siempre esté completo o no exista.
 
+### Scripts Auxiliares de Prueba y Demostración
+Para facilitar las pruebas, la validación y las demostraciones en vivo, se desarrollaron tres scripts auxiliares en la carpeta `scripts/`:
+- **`preguntar.sh`**: Permite enviar una consulta rápida desde la terminal sin escribir comandos `curl` extensos.
+- **`consulta_interactiva.py`**: Ofrece un modo conversacional para probar múltiples preguntas de forma secuencial.
+- **`procesar_rapido.py`**: Procesa en lote un archivo JSON con múltiples consultas (por defecto, las 15 consultas reales del `inbox/`), mostrando un resumen final de estados.
+
+Estos scripts incorporan un **timeout de 120 segundos** y un **manejo limpio de errores** (captura específica de `Timeout` y `ConnectionError`), lo que evita que un fallo momentáneo de la API gratuita interrumpa una demostración o un procesamiento en lote.
+
 ### Validación estricta del contrato
 La función `validar_respuesta()` verifica que cada respuesta de n8n cumpla con:
 - Todos los campos obligatorios presentes (`id`, `category`, `status`, `answer`, `reason`, `sources`).
